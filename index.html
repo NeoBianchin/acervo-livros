@@ -9,21 +9,116 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
   <title>Meu Acervo de Livros</title>
+
+  <!-- Fontes: Literata (títulos, feita para leitura de livros) e Figtree (interface).
+       Se estiver sem internet, o navegador usa as fontes de reserva do CSS. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- CABEÇALHO -->
+  <!-- CABEÇALHO: título + a "estante" com a proporção de livros por status -->
   <header class="cabecalho">
-    <h1>Meu Acervo de Livros</h1>
-    <p>Cadastre os livros que você já leu, está lendo ou quer ler.</p>
+    <div class="cabecalho-interno">
+      <h1>
+        <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/>
+          <path d="M12 6.5v13"/>
+        </svg>
+        Meu Acervo de Livros
+      </h1>
+      <p class="subtitulo">Cadastre os livros que você já leu, está lendo ou quer ler.</p>
+
+      <!-- O JavaScript só troca os números e o tamanho de cada trecho da barra -->
+      <div id="resumo" class="resumo">
+        <div id="barra-estante" class="estante-barra" role="img" aria-label="Nenhum livro cadastrado">
+          <span id="seg-lido" class="seg seg-lido"></span>
+          <span id="seg-lendo" class="seg seg-lendo"></span>
+          <span id="seg-quero-ler" class="seg seg-quero-ler"></span>
+        </div>
+        <ul class="estante-legenda">
+          <li>Total <strong id="n-total">0</strong></li>
+          <li><span class="ponto ponto-lido"></span>Lidos <strong id="n-lido">0</strong></li>
+          <li><span class="ponto ponto-lendo"></span>Lendo <strong id="n-lendo">0</strong></li>
+          <li><span class="ponto ponto-quero-ler"></span>Quero ler <strong id="n-quero-ler">0</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Prateleira decorativa: um desenho de livros que se repete na largura
+         da tela, apoiado numa tábua de madeira. Não tem função nenhuma, é só visual. -->
+    <svg class="prateleira" width="100%" height="64" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="livros-prateleira" width="260" height="64" patternUnits="userSpaceOnUse">
+          <rect x="0"   y="12" width="16" height="44" rx="1.5" fill="#8a2a3b"/>
+          <rect x="0"   y="18" width="16" height="3" fill="#e0b95a" opacity=".85"/>
+          <rect x="0"   y="47" width="16" height="3" fill="#e0b95a" opacity=".85"/>
+
+          <rect x="16"  y="20" width="12" height="36" rx="1.5" fill="#d6a53a"/>
+          <rect x="16"  y="27" width="12" height="3" fill="#8a2a3b" opacity=".7"/>
+
+          <rect x="28"  y="8"  width="18" height="48" rx="1.5" fill="#2f8f6f"/>
+          <rect x="28"  y="14" width="18" height="3" fill="#e0b95a" opacity=".85"/>
+          <rect x="28"  y="45" width="18" height="3" fill="#e0b95a" opacity=".85"/>
+
+          <rect x="46"  y="26" width="10" height="30" rx="1.5" fill="#2f5f9e"/>
+
+          <rect x="56"  y="14" width="14" height="42" rx="1.5" fill="#6b3f8f"/>
+          <rect x="56"  y="20" width="14" height="3" fill="#e0b95a" opacity=".85"/>
+
+          <!-- livro inclinado, apoiado no vizinho -->
+          <g transform="rotate(14 76 56)">
+            <rect x="76" y="16" width="12" height="40" rx="1.5" fill="#1c7c8c"/>
+            <rect x="76" y="22" width="12" height="3" fill="#e0b95a" opacity=".85"/>
+          </g>
+
+          <rect x="90"  y="10" width="16" height="46" rx="1.5" fill="#b3513b"/>
+          <rect x="90"  y="16" width="16" height="3" fill="#e0b95a" opacity=".85"/>
+          <rect x="90"  y="44" width="16" height="3" fill="#e0b95a" opacity=".85"/>
+
+          <rect x="106" y="22" width="12" height="34" rx="1.5" fill="#8fb3a3"/>
+
+          <rect x="118" y="6"  width="18" height="50" rx="1.5" fill="#7a2d44"/>
+          <rect x="118" y="12" width="18" height="3" fill="#e0b95a" opacity=".85"/>
+          <rect x="118" y="46" width="18" height="3" fill="#e0b95a" opacity=".85"/>
+
+          <rect x="136" y="18" width="12" height="38" rx="1.5" fill="#3b4f8a"/>
+
+          <rect x="148" y="12" width="16" height="44" rx="1.5" fill="#c8892a"/>
+          <rect x="148" y="18" width="16" height="3" fill="#7a2d44" opacity=".7"/>
+
+          <rect x="164" y="24" width="14" height="32" rx="1.5" fill="#8a2a3b"/>
+
+          <rect x="178" y="6"  width="18" height="50" rx="1.5" fill="#4a7fb0"/>
+          <rect x="178" y="12" width="18" height="3" fill="#e0b95a" opacity=".85"/>
+
+          <rect x="196" y="16" width="10" height="40" rx="1.5" fill="#5a2a6e"/>
+
+          <rect x="206" y="10" width="16" height="46" rx="1.5" fill="#d6a53a"/>
+          <rect x="206" y="16" width="16" height="3" fill="#8a2a3b" opacity=".7"/>
+
+          <rect x="222" y="20" width="12" height="36" rx="1.5" fill="#2f8f6f"/>
+
+          <rect x="234" y="8"  width="16" height="48" rx="1.5" fill="#b3513b"/>
+          <rect x="234" y="14" width="16" height="3" fill="#e0b95a" opacity=".85"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="64" fill="url(#livros-prateleira)"/>
+      <!-- tábua de madeira -->
+      <rect y="56" width="100%" height="8" fill="#7a4e2d"/>
+      <rect y="56" width="100%" height="2" fill="#a06b40"/>
+    </svg>
   </header>
 
   <main class="conteudo">
 
     <!-- Formulário (serve para adicionar e para editar) -->
-    <section class="cartao">
+    <section id="cartao-form" class="cartao cartao-form">
       <h2 id="titulo-formulario">Adicionar livro</h2>
 
       <form id="form-livro">
@@ -61,23 +156,20 @@
 
     <!-- Lista de livros -->
     <section class="cartao">
-      <h2>Livros cadastrados</h2>
-
-      <!-- resumo com o total de livros por status -->
-      <p id="resumo" class="resumo"></p>
+      <h2 class="titulo-lista">Livros cadastrados</h2>
 
       <!-- busca por título ou autor -->
-      <input type="search" id="busca" class="busca" placeholder="Buscar por título ou autor...">
+      <input type="search" id="busca" class="busca" placeholder="Buscar por título ou autor..." aria-label="Buscar por título ou autor">
 
       <div class="tabela-rolagem">
         <table>
           <thead>
             <tr>
-              <th>Título</th>
-              <th>Autor</th>
-              <th>Ano</th>
-              <th>Status</th>
-              <th>Ações</th>
+              <th scope="col">Título</th>
+              <th scope="col">Autor</th>
+              <th scope="col">Ano</th>
+              <th scope="col">Status</th>
+              <th scope="col">Ações</th>
             </tr>
           </thead>
           <tbody id="lista-livros">
@@ -86,9 +178,7 @@
         </table>
       </div>
 
-      <p id="mensagem-vazia" class="mensagem-vazia" hidden>
-        Nenhum livro encontrado. Use o formulário para adicionar o primeiro.
-      </p>
+      <p id="mensagem-vazia" class="mensagem-vazia" hidden></p>
     </section>
 
   </main>

@@ -17,9 +17,21 @@ Tudo fica salvo no navegador, então os livros continuam lá depois de atualizar
 ## 🛠️ Tecnologias
 
 - HTML5 (tags semânticas e validação nativa dos campos)
-- CSS3 (Flexbox, Grid e media query para o celular)
+- CSS3 (Flexbox, Grid, variáveis de cor, modo escuro automático e media query para o celular)
 - JavaScript ES6+ (DOM, eventos e métodos de array)
 - localStorage com JSON
+- Google Fonts (Literata e Figtree), com fontes de reserva caso fique sem internet
+
+## 🎨 Visual
+
+- **Tema de biblioteca:** verde-escuro, dourado e vinho, com uma prateleira de livros desenhada em SVG no cabeçalho.
+- **Ficha de catálogo:** o formulário tem furo no alto e linha vermelha, e ganha um marcador de página no canto quando você está editando.
+- **Ícones nos status:** check (Lido), livro aberto (Lendo) e marcador de página (Quero ler).
+- **Estante no cabeçalho:** uma barra mostra a proporção de livros Lidos, Lendo e Quero ler, junto com os totais.
+- **Lombada colorida:** cada livro tem uma faixa de cor na lateral, escolhida a partir do título.
+- **Modo escuro:** acompanha a configuração do sistema (`prefers-color-scheme`).
+- **Celular:** abaixo de 640px, cada linha da tabela vira um cartão, sem rolagem lateral.
+- As cores e as fontes ficam nas variáveis do `:root` no `style.css`.
 
 ## 🧠 Como funciona
 

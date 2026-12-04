@@ -3,6 +3,7 @@
 
 // ---------- elementos da página ----------
 const form = document.querySelector("#form-livro");
+const cartaoForm = document.querySelector("#cartao-form");
 const inputTitulo = document.querySelector("#titulo");
 const inputAutor = document.querySelector("#autor");
 const inputAno = document.querySelector("#ano");
@@ -15,10 +16,25 @@ const btnCancelar = document.querySelector("#btn-cancelar");
 const listaLivros = document.querySelector("#lista-livros");
 const mensagemVazia = document.querySelector("#mensagem-vazia");
 const campoBusca = document.querySelector("#busca");
-const resumo = document.querySelector("#resumo");
+
+// partes da "estante" no cabeçalho (barra + números)
+const barraEstante = document.querySelector("#barra-estante");
+const segLido = document.querySelector("#seg-lido");
+const segLendo = document.querySelector("#seg-lendo");
+const segQueroLer = document.querySelector("#seg-quero-ler");
+const nTotal = document.querySelector("#n-total");
+const nLido = document.querySelector("#n-lido");
+const nLendo = document.querySelector("#n-lendo");
+const nQueroLer = document.querySelector("#n-quero-ler");
 
 // ---------- variáveis ----------
 const CHAVE_STORAGE = "acervoLivros";
+
+// cores possíveis para a "lombada" de cada livro
+const CORES_LOMBADA = [
+  "#1f6b55", "#8a2a3b", "#c8892a", "#2f5f9e",
+  "#6b3f8f", "#1c7c8c", "#a34a2a", "#5a6b2a"
+];
 
 // array com todos os livros (a tabela é sempre desenhada a partir dele)
 let livros = carregarLivros();
@@ -110,13 +126,17 @@ function renderizarLista() {
   livrosFiltrados.forEach(function (livro) {
     const linha = document.createElement("tr");
 
-    linha.appendChild(criarCelula(livro.titulo));
-    linha.appendChild(criarCelula(livro.autor));
-    linha.appendChild(criarCelula(livro.ano));
+    // a cor da lombada fica numa variável CSS (--lombada) dessa linha
+    linha.style.setProperty("--lombada", corDaLombada(livro.titulo));
+
+    linha.appendChild(criarCelula(livro.titulo, "col-titulo"));
+    linha.appendChild(criarCelula(livro.autor, "col-autor"));
+    linha.appendChild(criarCelula(livro.ano, "col-ano"));
 
     // status com uma etiqueta colorida
     // ("Quero Ler" vira a classe "status-quero-ler" no CSS)
     const celulaStatus = document.createElement("td");
+    celulaStatus.classList.add("col-status");
     const etiqueta = document.createElement("span");
     etiqueta.textContent = livro.status;
     etiqueta.classList.add(
@@ -126,13 +146,16 @@ function renderizarLista() {
     celulaStatus.appendChild(etiqueta);
     linha.appendChild(celulaStatus);
 
-    // botões de editar e excluir
+    // botões de editar e excluir (dentro de uma div para ficarem lado a lado)
     const celulaAcoes = document.createElement("td");
     celulaAcoes.classList.add("acoes");
+    const grupoAcoes = document.createElement("div");
+    grupoAcoes.classList.add("grupo-acoes");
 
     const btnEditar = document.createElement("button");
     btnEditar.textContent = "Editar";
     btnEditar.classList.add("btn", "btn-editar");
+    btnEditar.setAttribute("aria-label", "Editar " + livro.titulo);
     btnEditar.addEventListener("click", function () {
       editarLivro(livro.id);
     });
@@ -140,33 +163,54 @@ function renderizarLista() {
     const btnExcluir = document.createElement("button");
     btnExcluir.textContent = "Excluir";
     btnExcluir.classList.add("btn", "btn-excluir");
+    btnExcluir.setAttribute("aria-label", "Excluir " + livro.titulo);
     btnExcluir.addEventListener("click", function () {
       excluirLivro(livro.id);
     });
 
-    celulaAcoes.appendChild(btnEditar);
-    celulaAcoes.appendChild(btnExcluir);
+    grupoAcoes.appendChild(btnEditar);
+    grupoAcoes.appendChild(btnExcluir);
+    celulaAcoes.appendChild(grupoAcoes);
     linha.appendChild(celulaAcoes);
 
     listaLivros.appendChild(linha);
   });
 
   // mostra a mensagem só quando não tem nenhum livro na lista
+  // (o texto muda: estante vazia ou busca sem resultado)
   mensagemVazia.hidden = livrosFiltrados.length > 0;
+  if (livros.length === 0) {
+    mensagemVazia.textContent =
+      "Sua estante está vazia. Use o formulário para adicionar o primeiro livro.";
+  } else {
+    mensagemVazia.textContent = "Nenhum livro encontrado para essa busca.";
+  }
 
   atualizarResumo();
 }
 
-// cria uma célula <td> com um texto.
+// cria uma célula <td> com um texto e uma classe (para o CSS).
 // Uso textContent (e não innerHTML) para o que a pessoa digitar
 // nunca ser interpretado como código HTML.
-function criarCelula(texto) {
+function criarCelula(texto, classe) {
   const celula = document.createElement("td");
   celula.textContent = texto;
+  celula.classList.add(classe);
   return celula;
 }
 
-// reduce: percorre os livros contando quantos tem em cada status
+// escolhe uma cor da lista a partir do título. Como depende só do título,
+// o mesmo livro sempre tem a mesma cor.
+function corDaLombada(titulo) {
+  let soma = 0;
+  for (let i = 0; i < titulo.length; i++) {
+    soma = soma + titulo.charCodeAt(i);
+  }
+  return CORES_LOMBADA[soma % CORES_LOMBADA.length];
+}
+
+// reduce: percorre os livros contando quantos tem em cada status.
+// Depois atualiza os números e o tamanho de cada trecho da barra.
 function atualizarResumo() {
   const contagem = livros.reduce(
     function (total, livro) {
@@ -176,11 +220,24 @@ function atualizarResumo() {
     { "Lido": 0, "Lendo": 0, "Quero Ler": 0 }
   );
 
-  resumo.textContent =
-    "Total: " + livros.length +
-    " | Lidos: " + contagem["Lido"] +
-    " | Lendo: " + contagem["Lendo"] +
-    " | Quero ler: " + contagem["Quero Ler"];
+  nTotal.textContent = livros.length;
+  nLido.textContent = contagem["Lido"];
+  nLendo.textContent = contagem["Lendo"];
+  nQueroLer.textContent = contagem["Quero Ler"];
+
+  // o flex-grow define a fatia de cada status (0 = trecho some)
+  segLido.style.flexGrow = contagem["Lido"];
+  segLendo.style.flexGrow = contagem["Lendo"];
+  segQueroLer.style.flexGrow = contagem["Quero Ler"];
+
+  // texto alternativo para leitores de tela
+  barraEstante.setAttribute(
+    "aria-label",
+    livros.length === 0
+      ? "Nenhum livro cadastrado"
+      : contagem["Lido"] + " lidos, " + contagem["Lendo"] + " lendo, " +
+        contagem["Quero Ler"] + " para ler"
+  );
 }
 
 
@@ -202,6 +259,7 @@ function editarLivro(id) {
   tituloFormulario.textContent = "Editar livro";
   btnSalvar.textContent = "Salvar alterações";
   btnCancelar.hidden = false;
+  cartaoForm.classList.add("editando"); // destaque visual no cartão
 
   inputTitulo.focus();
 }
@@ -213,6 +271,7 @@ function sairDoModoEdicao() {
   tituloFormulario.textContent = "Adicionar livro";
   btnSalvar.textContent = "Adicionar livro";
   btnCancelar.hidden = true;
+  cartaoForm.classList.remove("editando");
 }
 
 btnCancelar.addEventListener("click", sairDoModoEdicao);
