@@ -27,6 +27,12 @@ const nLido = document.querySelector("#n-lido");
 const nLendo = document.querySelector("#n-lendo");
 const nQueroLer = document.querySelector("#n-quero-ler");
 
+// busca de livros na internet (API)
+const campoApi = document.querySelector("#api-termo");
+const btnApi = document.querySelector("#api-btn");
+const statusApi = document.querySelector("#api-status");
+const listaApi = document.querySelector("#api-resultados");
+
 // ---------- variáveis ----------
 const CHAVE_STORAGE = "acervoLivros";
 
@@ -302,6 +308,184 @@ function excluirLivro(id) {
 // ---------- busca ----------
 // a cada letra digitada a tabela é desenhada de novo, já filtrada
 campoBusca.addEventListener("input", renderizarLista);
+
+
+// ---------- API DE LIVROS ----------
+// Busca livros na internet para preencher o formulário sem digitar tudo.
+// 1) Google Books (não precisa de chave para buscas simples)
+// 2) Se falhar, tenta a Open Library (grátis e aberta)
+// As duas respostas são convertidas para o mesmo formato:
+// { titulo, autor, ano, capa }
+
+const MAX_RESULTADOS = 8;
+let numeroDaBusca = 0; // evita que uma resposta antiga apareça por cima de uma nova
+
+async function buscarGoogleBooks(termo) {
+  const url =
+    "https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=" +
+    MAX_RESULTADOS + "&q=" + encodeURIComponent(termo);
+
+  const resposta = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  if (!resposta.ok) {
+    throw new Error("Google Books respondeu " + resposta.status);
+  }
+  const dados = await resposta.json();
+
+  // "items" não existe quando não há resultados
+  return (dados.items || []).map(function (item) {
+    const info = item.volumeInfo || {};
+    const capa = info.imageLinks && (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail);
+    return {
+      titulo: info.title || "",
+      autor: (info.authors || []).join(", "),
+      // publishedDate pode ser "1899", "1899-05" ou "1899-05-01"
+      ano: Number((info.publishedDate || "").slice(0, 4)) || null,
+      capa: capa ? capa.replace("http://", "https://") : ""
+    };
+  });
+}
+
+async function buscarOpenLibrary(termo) {
+  const url =
+    "https://openlibrary.org/search.json?fields=title,author_name,first_publish_year,cover_i&limit=" +
+    MAX_RESULTADOS + "&q=" + encodeURIComponent(termo);
+
+  const resposta = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  if (!resposta.ok) {
+    throw new Error("Open Library respondeu " + resposta.status);
+  }
+  const dados = await resposta.json();
+
+  return (dados.docs || []).map(function (doc) {
+    return {
+      titulo: doc.title || "",
+      autor: (doc.author_name || []).join(", "),
+      ano: doc.first_publish_year || null,
+      capa: doc.cover_i
+        ? "https://covers.openlibrary.org/b/id/" + doc.cover_i + "-M.jpg"
+        : ""
+    };
+  });
+}
+
+async function buscarNaApi(termo) {
+  let resultados;
+  try {
+    resultados = await buscarGoogleBooks(termo);
+  } catch (erro) {
+    console.warn("Google Books falhou, tentando Open Library.", erro);
+    resultados = await buscarOpenLibrary(termo);
+  }
+  // descarta o que veio sem título
+  return resultados.filter(function (livro) {
+    return livro.titulo !== "";
+  });
+}
+
+function mostrarStatusApi(texto) {
+  statusApi.textContent = texto;
+  statusApi.hidden = texto === "";
+}
+
+async function pesquisarLivros() {
+  const termo = campoApi.value.trim();
+  if (termo.length < 2) {
+    mostrarStatusApi("Digite pelo menos 2 letras para buscar.");
+    return;
+  }
+
+  const minhaBusca = ++numeroDaBusca;
+  btnApi.disabled = true;
+  listaApi.innerHTML = "";
+  mostrarStatusApi("Buscando...");
+
+  try {
+    const resultados = await buscarNaApi(termo);
+    if (minhaBusca !== numeroDaBusca) return; // chegou uma busca mais nova
+
+    if (resultados.length === 0) {
+      mostrarStatusApi("Nenhum livro encontrado. Tente outro título ou autor.");
+    } else {
+      mostrarStatusApi("Escolha um livro para preencher o formulário:");
+      resultados.forEach(function (livro) {
+        listaApi.appendChild(criarItemApi(livro));
+      });
+    }
+  } catch (erro) {
+    if (minhaBusca !== numeroDaBusca) return;
+    console.error("Erro ao buscar livros:", erro);
+    mostrarStatusApi("Não foi possível buscar agora. Verifique a internet e tente de novo.");
+  } finally {
+    if (minhaBusca === numeroDaBusca) btnApi.disabled = false;
+  }
+}
+
+// monta um item da lista de resultados (capa + dados + botão "Usar")
+function criarItemApi(livro) {
+  const item = document.createElement("li");
+  item.classList.add("api-item");
+
+  const capa = document.createElement("div");
+  capa.classList.add("api-capa");
+  if (livro.capa) {
+    const img = document.createElement("img");
+    img.src = livro.capa;
+    img.alt = "";
+    img.loading = "lazy";
+    capa.appendChild(img);
+  }
+
+  const dados = document.createElement("div");
+  dados.classList.add("api-dados");
+  const titulo = document.createElement("strong");
+  titulo.textContent = livro.titulo;
+  const detalhe = document.createElement("span");
+  detalhe.textContent =
+    (livro.autor || "Autor desconhecido") + (livro.ano ? " · " + livro.ano : "");
+  dados.appendChild(titulo);
+  dados.appendChild(detalhe);
+
+  const btnUsar = document.createElement("button");
+  btnUsar.type = "button";
+  btnUsar.textContent = "Usar";
+  btnUsar.classList.add("btn", "btn-editar");
+  btnUsar.setAttribute("aria-label", "Usar " + livro.titulo + " no formulário");
+  btnUsar.addEventListener("click", function () {
+    usarLivroDaApi(livro);
+  });
+
+  item.appendChild(capa);
+  item.appendChild(dados);
+  item.appendChild(btnUsar);
+  return item;
+}
+
+// copia os dados do resultado para o formulário.
+// O status a pessoa escolhe, porque a API não sabe se ela já leu o livro.
+function usarLivroDaApi(livro) {
+  inputTitulo.value = livro.titulo;
+  inputAutor.value = livro.autor;
+  // o campo só aceita de 1000 a 2100; fora disso deixa vazio para digitar
+  inputAno.value = livro.ano >= 1000 && livro.ano <= 2100 ? livro.ano : "";
+  selectStatus.value = "";
+
+  listaApi.innerHTML = "";
+  mostrarStatusApi("Dados preenchidos. Escolha o status e salve o livro.");
+
+  // se faltou algum dado, leva o foco para ele; senão vai direto para o status
+  const primeiroVazio = [inputAutor, inputAno].find(function (campo) {
+    return campo.value === "";
+  });
+  (primeiroVazio || selectStatus).focus();
+}
+
+btnApi.addEventListener("click", pesquisarLivros);
+campoApi.addEventListener("keydown", function (event) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    pesquisarLivros();
+  }
+});
 
 
 // ---------- início ----------

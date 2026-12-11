@@ -121,6 +121,18 @@
     <section id="cartao-form" class="cartao cartao-form">
       <h2 id="titulo-formulario">Adicionar livro</h2>
 
+      <!-- Busca em uma API de livros (Google Books, com Open Library de reserva).
+           Ao escolher um resultado, o formulário abaixo é preenchido. -->
+      <div class="api-busca">
+        <label for="api-termo">Buscar livro na internet</label>
+        <div class="api-linha">
+          <input type="search" id="api-termo" placeholder="Título, autor ou ISBN..." autocomplete="off">
+          <button type="button" id="api-btn" class="btn btn-salvar">Buscar</button>
+        </div>
+        <p id="api-status" class="api-status" role="status" aria-live="polite" hidden></p>
+        <ul id="api-resultados" class="api-resultados"></ul>
+      </div>
+
       <form id="form-livro">
         <div class="campo">
           <label for="titulo">Título</label>

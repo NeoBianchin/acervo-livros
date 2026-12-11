@@ -11,6 +11,7 @@ Projeto da atividade prática de Desenvolvimento Web I: uma página única com C
 - **Editar** um livro: o botão carrega os dados de volta no formulário
 - **Excluir** um livro, com confirmação
 - **Buscar** por título ou autor
+- **Buscar na internet** (API de livros): pesquisa por título, autor ou ISBN e preenche o formulário com o resultado escolhido
 
 Tudo fica salvo no navegador, então os livros continuam lá depois de atualizar ou fechar a página.
 
@@ -20,7 +21,19 @@ Tudo fica salvo no navegador, então os livros continuam lá depois de atualizar
 - CSS3 (Flexbox, Grid, variáveis de cor, modo escuro automático e media query para o celular)
 - JavaScript ES6+ (DOM, eventos e métodos de array)
 - localStorage com JSON
+- `fetch` com `async/await` para consumir a API do Google Books (com a Open Library como reserva)
 - Google Fonts (Literata e Figtree), com fontes de reserva caso fique sem internet
+
+## 🌐 API de livros
+
+Acima do formulário há o campo **Buscar livro na internet**.
+
+1. Digite um título, autor ou ISBN e clique em **Buscar** (ou aperte Enter).
+2. A função `buscarGoogleBooks()` consulta `https://www.googleapis.com/books/v1/volumes`. Se der erro (por exemplo, limite de uso), `buscarOpenLibrary()` consulta `https://openlibrary.org/search.json`.
+3. As duas respostas são convertidas para o mesmo formato (`titulo`, `autor`, `ano`, `capa`) e viram uma lista com capa.
+4. Em **Usar**, título, autor e ano vão para o formulário. O status você escolhe, e o livro entra no acervo pelo mesmo `submit` de sempre.
+
+Nenhuma das duas APIs precisa de chave. Precisa de internet só para buscar; o resto do acervo continua funcionando offline.
 
 ## 🎨 Visual
 
@@ -54,7 +67,8 @@ Baixe ou clone o repositório e abra o `index.html` no navegador. Não precisa i
 3. Clique em Editar, mude algo e salve.
 4. Use a busca.
 5. Exclua um livro e atualize a página para ver que ele não volta.
-6. Tente enviar o formulário vazio ou com ano 500 para ver as validações.
+6. Busque "Dom Casmurro" no campo da internet, clique em Usar e salve.
+7. Tente enviar o formulário vazio ou com ano 500 para ver as validações.
 
 Os dados ficam em F12, aba Application (Chrome), Local Storage, chave `acervoLivros`.
 

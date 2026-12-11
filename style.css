@@ -609,3 +609,88 @@ td.col-ano {
 [hidden] {
   display: none !important;
 }
+
+/* ===== BUSCA NA API DE LIVROS ===== */
+.api-busca {
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px dashed var(--borda);
+}
+
+.api-busca > label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.api-linha {
+  display: flex;
+  gap: 8px;
+}
+
+.api-linha input {
+  flex: 1;
+  min-width: 0;
+}
+
+.api-linha .btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.api-status {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.api-resultados {
+  list-style: none;
+  margin-top: 8px;
+}
+
+.api-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--borda);
+}
+
+.api-capa {
+  flex: none;
+  width: 40px;
+  height: 58px;
+  border-radius: 3px;
+  background: var(--linha-hover);
+  border-left: 3px solid var(--ouro);
+  overflow: hidden;
+}
+
+.api-capa img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.api-dados {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.api-dados strong {
+  font-size: 0.95rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.api-dados span {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+  overflow-wrap: anywhere;
+}
