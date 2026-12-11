@@ -79,6 +79,6 @@ Os dados ficam em F12, aba Application (Chrome), Local Storage, chave `acervoLiv
 - `script.js`: lógica do CRUD
 - `README.md`: este arquivo
 
-## 👤 Autor
+## 👤 Autores
 
 Neuraldo Bianchin e Odilon Bianchin
