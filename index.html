@@ -36,16 +36,18 @@
 
       <!-- O JavaScript só troca os números e o tamanho de cada trecho da barra -->
       <div id="resumo" class="resumo">
-        <div id="barra-estante" class="estante-barra" role="img" aria-label="Nenhum livro cadastrado">
-          <span id="seg-lido" class="seg seg-lido"></span>
-          <span id="seg-lendo" class="seg seg-lendo"></span>
-          <span id="seg-quero-ler" class="seg seg-quero-ler"></span>
+        <div id="barra-estante" class="estante-barra" role="group" aria-label="Nenhum livro cadastrado">
+          <button type="button" id="seg-lido" class="seg seg-lido" data-status="Lido" title="Filtrar por Lido" aria-label="Filtrar por Lido"></button>
+          <button type="button" id="seg-lendo" class="seg seg-lendo" data-status="Lendo" title="Filtrar por Lendo" aria-label="Filtrar por Lendo"></button>
+          <button type="button" id="seg-quero-ler" class="seg seg-quero-ler" data-status="Quero Ler" title="Filtrar por Quero Ler" aria-label="Filtrar por Quero Ler"></button>
         </div>
+        <!-- Clicar numa cor da barra ou num item da legenda filtra a tabela por esse status.
+             Clicar de novo (ou em "Total") tira o filtro. -->
         <ul class="estante-legenda">
-          <li>Total <strong id="n-total">0</strong></li>
-          <li><span class="ponto ponto-lido"></span>Lidos <strong id="n-lido">0</strong></li>
-          <li><span class="ponto ponto-lendo"></span>Lendo <strong id="n-lendo">0</strong></li>
-          <li><span class="ponto ponto-quero-ler"></span>Quero ler <strong id="n-quero-ler">0</strong></li>
+          <li><button type="button" class="leg-btn" data-status="">Total <strong id="n-total">0</strong></button></li>
+          <li><button type="button" class="leg-btn" data-status="Lido"><span class="ponto ponto-lido"></span>Lidos <strong id="n-lido">0</strong></button></li>
+          <li><button type="button" class="leg-btn" data-status="Lendo"><span class="ponto ponto-lendo"></span>Lendo <strong id="n-lendo">0</strong></button></li>
+          <li><button type="button" class="leg-btn" data-status="Quero Ler"><span class="ponto ponto-quero-ler"></span>Quero ler <strong id="n-quero-ler">0</strong></button></li>
         </ul>
       </div>
     </div>
@@ -170,8 +172,8 @@
     <section class="cartao">
       <h2 class="titulo-lista">Livros cadastrados</h2>
 
-      <!-- busca por título ou autor -->
-      <input type="search" id="busca" class="busca" placeholder="Buscar por título ou autor..." aria-label="Buscar por título ou autor">
+      <!-- busca por título, autor ou status -->
+      <input type="search" id="busca" class="busca" placeholder="Buscar por título, autor ou status..." aria-label="Buscar por título, autor ou status">
 
       <div class="tabela-rolagem">
         <table>
@@ -195,10 +197,19 @@
 
   </main>
 
-  <!-- RODAPÉ -->
-  <footer class="rodape">
-    <p>Atividade de Desenvolvimento Web I — CRUD com localStorage</p>
-  </footer>
+  <!-- Confirmação de exclusão. É uma caixa da própria página (e não o confirm()
+       do navegador), porque o navegador deixa marcar "não mostrar mais" e,
+       depois disso, o confirm() devolve sempre "não" e nunca mais dá para excluir. -->
+  <dialog id="dialogo-excluir" class="dialogo" aria-labelledby="dialogo-titulo">
+    <form method="dialog">
+      <h2 id="dialogo-titulo">Excluir livro?</h2>
+      <p id="dialogo-texto"></p>
+      <div class="botoes-form">
+        <button type="submit" value="excluir" class="btn btn-perigo">Excluir</button>
+        <button type="submit" value="cancelar" class="btn btn-cancelar" autofocus>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="script.js"></script>
 </body>

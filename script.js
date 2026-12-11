@@ -33,6 +33,9 @@ const btnApi = document.querySelector("#api-btn");
 const statusApi = document.querySelector("#api-status");
 const listaApi = document.querySelector("#api-resultados");
 
+// botões da barra e da legenda que filtram por status
+const botoesStatus = document.querySelectorAll("#resumo [data-status]");
+
 // ---------- variáveis ----------
 const CHAVE_STORAGE = "acervoLivros";
 
@@ -48,6 +51,9 @@ let livros = carregarLivros();
 // null = estou adicionando um livro novo
 // número = estou editando o livro que tem esse id
 let idEmEdicao = null;
+
+// "" = mostra todos; "Lido", "Lendo" ou "Quero Ler" = só esse status
+let filtroStatus = "";
 
 
 // ---------- localStorage ----------
@@ -120,11 +126,18 @@ function renderizarLista() {
   listaLivros.innerHTML = ""; // limpa a tabela antes de desenhar de novo
 
   // filter: fica só com os livros que combinam com o texto da busca
+  // (título, autor ou status)
   const termo = campoBusca.value.toLowerCase();
   const livrosFiltrados = livros.filter(function (livro) {
+    // 1) filtro de status escolhido na barra/legenda (vazio = todos)
+    if (filtroStatus !== "" && livro.status !== filtroStatus) {
+      return false;
+    }
+    // 2) texto da busca
     return (
       livro.titulo.toLowerCase().includes(termo) ||
-      livro.autor.toLowerCase().includes(termo)
+      livro.autor.toLowerCase().includes(termo) ||
+      livro.status.toLowerCase().includes(termo)
     );
   });
 
@@ -189,7 +202,7 @@ function renderizarLista() {
     mensagemVazia.textContent =
       "Sua estante está vazia. Use o formulário para adicionar o primeiro livro.";
   } else {
-    mensagemVazia.textContent = "Nenhum livro encontrado para essa busca.";
+    mensagemVazia.textContent = "Nenhum livro encontrado para esse filtro ou busca.";
   }
 
   atualizarResumo();
@@ -235,6 +248,19 @@ function atualizarResumo() {
   segLido.style.flexGrow = contagem["Lido"];
   segLendo.style.flexGrow = contagem["Lendo"];
   segQueroLer.style.flexGrow = contagem["Quero Ler"];
+
+  // marca o filtro ativo (aria-pressed + classe "ativo" para o CSS)
+  botoesStatus.forEach(function (botao) {
+    const ativo = botao.dataset.status === filtroStatus;
+    botao.classList.toggle("ativo", ativo);
+    botao.setAttribute("aria-pressed", ativo);
+  });
+  barraEstante.classList.toggle("filtrando", filtroStatus !== "");
+
+  // trecho sem livros não precisa ser clicável
+  segLido.disabled = contagem["Lido"] === 0;
+  segLendo.disabled = contagem["Lendo"] === 0;
+  segQueroLer.disabled = contagem["Quero Ler"] === 0;
 
   // texto alternativo para leitores de tela
   barraEstante.setAttribute(
@@ -284,8 +310,43 @@ btnCancelar.addEventListener("click", sairDoModoEdicao);
 
 
 // ---------- DELETE ----------
-function excluirLivro(id) {
-  const confirmou = confirm("Tem certeza que deseja excluir este livro?");
+// Pergunta numa caixa da própria página (<dialog>) e devolve true/false.
+// Não uso o confirm() do navegador porque ele pode ser bloqueado pelo
+// "impedir que esta página crie mais diálogos", e aí nunca mais exclui.
+function confirmarExclusao(titulo) {
+  const dialogo = document.querySelector("#dialogo-excluir");
+  document.querySelector("#dialogo-texto").textContent =
+    "\"" + titulo + "\" será removido do seu acervo.";
+
+  return new Promise(function (resolve) {
+    dialogo.returnValue = ""; // Esc ou clique fora = não excluir
+    dialogo.addEventListener(
+      "close",
+      function () {
+        resolve(dialogo.returnValue === "excluir");
+      },
+      { once: true }
+    );
+    dialogo.showModal();
+  });
+}
+
+// clicar no fundo escuro fecha a caixa sem excluir
+document.querySelector("#dialogo-excluir").addEventListener("click", function (event) {
+  if (event.target === event.currentTarget) {
+    event.currentTarget.close();
+  }
+});
+
+async function excluirLivro(id) {
+  const livro = livros.find(function (item) {
+    return item.id === id;
+  });
+  if (!livro) {
+    return;
+  }
+
+  const confirmou = await confirmarExclusao(livro.titulo);
   if (!confirmou) {
     return;
   }
@@ -303,6 +364,17 @@ function excluirLivro(id) {
   salvarLivros();
   renderizarLista();
 }
+
+
+// ---------- filtro por status (clique na barra ou na legenda) ----------
+// Clicar no status que já está ativo tira o filtro. "Total" também tira.
+botoesStatus.forEach(function (botao) {
+  botao.addEventListener("click", function () {
+    const status = botao.dataset.status;
+    filtroStatus = status === filtroStatus ? "" : status;
+    renderizarLista();
+  });
+});
 
 
 // ---------- busca ----------
